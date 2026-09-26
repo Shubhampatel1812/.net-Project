@@ -1,0 +1,56 @@
+@model StudentRegistrationViewModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Student registration";
+}
+
+<div class="auth-heading">
+    <p class="page-eyebrow">Student access</p>
+    <h1>Create student account</h1>
+    <p class="page-subtitle">Use your student code and the contact details registered by your administrator.</p>
+</div>
+
+<form asp-action="Register" method="post" class="auth-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-app" role="alert"></div>
+
+    <div class="form-field">
+        <label asp-for="StudentCode" class="form-label"></label>
+        <input asp-for="StudentCode" class="form-control-app" autocomplete="off" autofocus />
+        <span asp-validation-for="StudentCode" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Contact" class="form-label"></label>
+        <input asp-for="Contact" class="form-control-app" autocomplete="off" />
+        <span asp-validation-for="Contact" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Username" class="form-label"></label>
+        <input asp-for="Username" class="form-control-app" autocomplete="username" />
+        <span asp-validation-for="Username" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control-app" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+        <p class="field-hint">Use 8–100 characters with at least one letter and one number.</p>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <input asp-for="ConfirmPassword" class="form-control-app" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+    </div>
+
+    <button type="submit" class="btn-app btn-primary-app auth-submit">Create account</button>
+</form>
+
+<p class="auth-note">
+    Already registered? <a asp-action="Login">Sign in</a>
+</p>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

@@ -1,0 +1,199 @@
+﻿@inject StudentAttendanceTracker.Services.IApplicationSettingsService ApplicationSettings
+@{
+    var settings = await ApplicationSettings.GetAsync();
+    var institutionName = string.IsNullOrWhiteSpace(settings.InstitutionName)
+        ? "Student Attendance Tracker"
+        : settings.InstitutionName.Trim();
+    var settingsControllerActive = ViewContext.RouteData.Values["controller"]?.ToString() == "Settings";
+    var profileActionActive = ViewContext.RouteData.Values["action"]?.ToString() == "Profile";
+    var compactClass = settings.CompactTables ? "compact-tables" : string.Empty;
+    var displayUsername = User.Identity?.Name ?? "Admin";
+    var initials = string.Concat(displayUsername.Split('.', '_', '-')
+        .Where(part => part.Length > 0)
+        .Select(part => char.ToUpperInvariant(part[0])));
+    if (initials.Length == 0)
+    {
+        initials = "AD";
+    }
+    else if (initials.Length > 2)
+    {
+        initials = initials[..2];
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @institutionName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/StudentAttendanceTracker.styles.css" asp-append-version="true" />
+</head>
+<body class="@compactClass">
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10 12 5 2 10l10 5 10-5Z" />
+                        <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
+                        <path d="M22 10v6" />
+                    </svg>
+                </span>
+                <span class="sidebar-brand-text">
+                    <strong>@institutionName</strong>
+                    <small>Attendance Tracker</small>
+                </span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Sidebar navigation">
+                <p class="sidebar-section">Workspace</p>
+
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Students" ? "active" : "")" asp-area="" asp-controller="Students" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>Students</span>
+                </a>
+
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Students" && ViewContext.RouteData.Values["action"]?.ToString() == "Accounts" ? "active" : "")"
+                   asp-area="" asp-controller="Students" asp-action="Accounts">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2" />
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                        <path d="M12 15h.01" />
+                    </svg>
+                    <span>Student Accounts</span>
+                </a>
+
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" ? "active" : "")" asp-area="" asp-controller="Attendance" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                        <path d="m9 15 2 2 4-4" />
+                    </svg>
+                    <span>Attendance</span>
+                </a>
+
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" && ViewContext.RouteData.Values["action"]?.ToString() == "History" ? "active" : "")"
+                   asp-area="" asp-controller="Attendance" asp-action="History">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>History</span>
+                </a>
+
+                <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" asp-area="" asp-controller="Reports" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3v18h18" />
+                        <path d="m7 15 4-4 3 3 5-6" />
+                    </svg>
+                    <span>Reports</span>
+                </a>
+
+                <p class="sidebar-section">System</p>
+
+                <a class="sidebar-link @(settingsControllerActive && !profileActionActive ? "active" : "")" asp-area="" asp-controller="Settings" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.01A1.7 1.7 0 0 0 20.92 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z" />
+                    </svg>
+                    <span>Settings</span>
+                </a>
+
+                <a class="sidebar-link @(settingsControllerActive && profileActionActive ? "active" : "")" asp-area="" asp-controller="Settings" asp-action="Profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21v-1a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1" />
+                    </svg>
+                    <span>Admin Profile</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-dot" aria-hidden="true"></span>
+                <div>
+                    <strong>System online</strong>
+                    <small>Local SQLite database</small>
+                </div>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="appSidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+
+                <div class="topbar-heading">
+                    <span class="topbar-kicker">@(ViewData["SectionKicker"] ?? "Student Management")</span>
+                    <span class="topbar-title">@(ViewData["SectionTitle"] ?? "Attendance Overview")</span>
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="topbar-badge">2026 – 2027</span>
+                    <span class="topbar-avatar" aria-hidden="true">@initials</span>
+                    <span class="topbar-user">@displayUsername</span>
+                    <a asp-controller="Settings" asp-action="Profile" class="topbar-profile" aria-label="Admin profile">Profile</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                        <button type="submit" class="topbar-logout">Log out</button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="app-content" role="main">
+                @if (TempData["Success"] is string successMessage)
+                {
+                    <div class="app-alert alert-success" role="status">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        <span>@successMessage</span>
+                    </div>
+                }
+                @if (TempData["Error"] is string errorMessage)
+                {
+                    <div class="app-alert alert-error" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 8v5M12 16h.01" />
+                        </svg>
+                        <span>@errorMessage</span>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; 2026 @institutionName</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,65 @@
+@model AdminProfileViewModel
+@{
+    ViewData["Title"] = "Admin Profile";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">System</p>
+        <h1>Admin Profile</h1>
+        <p class="page-subtitle">Update the single administrator account. Your current password is required for every change.</p>
+    </div>
+    <a asp-action="Index" class="btn-app btn-secondary-app">Back to Settings</a>
+</div>
+
+<div class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Administrator account</h2>
+            <p>Signed in as <strong>@Model.Username</strong></p>
+        </div>
+    </div>
+
+    <form asp-action="Profile" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-app" role="alert"></div>
+
+        <div class="profile-current">
+            <span>Current username</span>
+            <strong>@Model.Username</strong>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="NewUsername" class="form-label"></label>
+                <input asp-for="NewUsername" class="form-control-app" autocomplete="username" />
+                <span asp-validation-for="NewUsername" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="CurrentPassword" class="form-label"></label>
+                <input asp-for="CurrentPassword" class="form-control-app" autocomplete="current-password" />
+                <span asp-validation-for="CurrentPassword" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="NewPassword" class="form-label"></label>
+                <input asp-for="NewPassword" class="form-control-app" autocomplete="new-password" />
+                <span asp-validation-for="NewPassword" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="ConfirmNewPassword" class="form-label"></label>
+                <input asp-for="ConfirmNewPassword" class="form-control-app" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmNewPassword" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-app btn-primary-app">Save profile</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

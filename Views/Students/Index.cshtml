@@ -1,0 +1,183 @@
+@model StudentListViewModel
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Student Management</p>
+        <h1>Students</h1>
+        <p class="page-subtitle">Manage student records, enrollment details and account status.</p>
+    </div>
+    <a asp-action="Create" class="btn-app btn-primary-app">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+        Add Student
+    </a>
+</div>
+
+<div class="panel">
+    <form asp-action="Index" method="get" class="filter-bar">
+        <div class="filter-field filter-search">
+            <label asp-for="Search" class="filter-label">Search</label>
+            <input asp-for="Search" class="form-control-app" placeholder="Name or student code" />
+        </div>
+        <div class="filter-field">
+            <label asp-for="ClassName" class="filter-label">Class</label>
+            <select asp-for="ClassName" class="form-control-app">
+                <option value="">All classes</option>
+                @foreach (var className in Model.Classes)
+                {
+                    <option value="@className" selected="@(className == Model.ClassName)">@className</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label asp-for="Section" class="filter-label">Section</label>
+            <select asp-for="Section" class="form-control-app">
+                <option value="">All sections</option>
+                @foreach (var section in Model.Sections)
+                {
+                    <option value="@(section)" selected="@(section == Model.Section)">@(section)</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label asp-for="Status" class="filter-label">Status</label>
+            <select asp-for="Status" class="form-control-app">
+                <option value="all" selected="@(Model.Status == "all")">All students</option>
+                <option value="active" selected="@(Model.Status == "active")">Active</option>
+                <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn-app btn-primary-app">Apply</button>
+            <a asp-action="Index" class="btn-app btn-secondary-app">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-toolbar">
+        <span>
+            <strong>@Model.Students.TotalCount</strong>
+            @(Model.Students.TotalCount == 1 ? "student" : "students") found
+            @if (Model.HasFilters)
+            {
+                <span class="toolbar-note">· filtered</span>
+            }
+        </span>
+        @if (Model.Students.TotalCount > 0)
+        {
+            <span class="toolbar-note">
+                Showing @Model.Students.FirstItemIndex–@Model.Students.LastItemIndex
+            </span>
+        }
+    </div>
+
+    @if (Model.Students.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M19 8v6M22 11h-6" />
+            </svg>
+            <h2>No students found</h2>
+            <p>
+                @if (Model.HasFilters)
+                {
+                    <text>No records match the current search or filters. Try resetting them.</text>
+                }
+                else
+                {
+                    <text>There are no student records yet. Add your first student to get started.</text>
+                }
+            </p>
+            <div class="empty-state-actions">
+                @if (Model.HasFilters)
+                {
+                    <a asp-action="Index" class="btn-app btn-secondary-app">Clear filters</a>
+                }
+                <a asp-action="Create" class="btn-app btn-primary-app">Add Student</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Enrollment Date</th>
+                        <th>Status</th>
+                        <th class="actions-column">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model.Students.Items)
+                    {
+                        <tr>
+                            <td class="code-cell">@student.StudentCode</td>
+                            <td class="name-cell">@student.FullName</td>
+                            <td>@(string.IsNullOrWhiteSpace(student.Email) ? "—" : student.Email)</td>
+                            <td>@(string.IsNullOrWhiteSpace(student.PhoneNumber) ? "—" : student.PhoneNumber)</td>
+                            <td>@student.ClassName</td>
+                            <td>@student.Section</td>
+                            <td>@student.EnrollmentDate.ToString("MMM d, yyyy")</td>
+                            <td>
+                                <span class="status-badge @(student.IsActive ? "status-active" : "status-inactive")">
+                                    @(student.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td class="actions-column">
+                                <div class="row-actions">
+                                    <a asp-action="Edit" asp-route-id="@student.Id" class="btn-app btn-small btn-secondary-app">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@student.Id" class="btn-app btn-small btn-danger-app">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Students.TotalPages > 1)
+        {
+            <nav class="pagination-bar" aria-label="Student pages">
+                <span class="pagination-summary">Page @Model.Students.PageNumber of @Model.Students.TotalPages</span>
+                <div class="pagination-links">
+                    @if (Model.Students.HasPrevious)
+                    {
+                        <a asp-action="Index" asp-route-PageNumber="@(Model.Students.PageNumber - 1)"
+                           asp-route-Search="@Model.Search" asp-route-ClassName="@Model.ClassName"
+                           asp-route-Section="@Model.Section" asp-route-Status="@Model.Status"
+                           class="page-link-app">Previous</a>
+                    }
+
+                    @for (var pageNumber = 1; pageNumber <= Model.Students.TotalPages; pageNumber++)
+                    {
+                        <a asp-action="Index" asp-route-PageNumber="@pageNumber"
+                           asp-route-Search="@Model.Search" asp-route-ClassName="@Model.ClassName"
+                           asp-route-Section="@Model.Section" asp-route-Status="@Model.Status"
+                           class="page-link-app @(pageNumber == Model.Students.PageNumber ? "current" : "")"
+                           aria-current="@(pageNumber == Model.Students.PageNumber ? "page" : null)">@(pageNumber)</a>
+                    }
+
+                    @if (Model.Students.HasNext)
+                    {
+                        <a asp-action="Index" asp-route-PageNumber="@(Model.Students.PageNumber + 1)"
+                           asp-route-Search="@Model.Search" asp-route-ClassName="@Model.ClassName"
+                           asp-route-Section="@Model.Section" asp-route-Status="@Model.Status"
+                           class="page-link-app">Next</a>
+                    }
+                </div>
+            </nav>
+        }
+    }
+</div>

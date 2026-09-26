@@ -1,0 +1,59 @@
+@model ReportFilterViewModel
+@{
+    var filterAction = ViewData["FilterAction"]?.ToString() ?? "Index";
+    var detailClassName = filterAction == "ClassDetail" ? ViewData["FilterClassName"]?.ToString() : null;
+    var detailSection = filterAction == "ClassDetail" ? ViewData["FilterSection"]?.ToString() : null;
+}
+
+<form asp-controller="Reports" asp-action="@filterAction"
+      asp-route-className="@detailClassName" asp-route-section="@detailSection"
+      method="get" class="filter-bar filter-bar-reports">
+    <div class="filter-field">
+        <label asp-for="StartDate" class="filter-label">Start Date</label>
+        <input asp-for="StartDate" class="form-control-app" type="date" />
+    </div>
+    <div class="filter-field">
+        <label asp-for="EndDate" class="filter-label">End Date</label>
+        <input asp-for="EndDate" class="form-control-app" type="date" />
+    </div>
+    <div class="filter-field">
+        <label asp-for="ClassName" class="filter-label">Class</label>
+        <select asp-for="ClassName" class="form-control-app">
+            <option value="">All classes</option>
+            @foreach (var className in Model.Classes)
+            {
+                <option value="@className" selected="@(className == Model.ClassName)">@className</option>
+            }
+        </select>
+    </div>
+    <div class="filter-field">
+        <label asp-for="Section" class="filter-label">Section</label>
+        <select asp-for="Section" class="form-control-app">
+            <option value="">All sections</option>
+            @foreach (var section in Model.Sections)
+            {
+                <option value="@(section)" selected="@(section == Model.Section)">@(section)</option>
+            }
+        </select>
+    </div>
+    <div class="filter-field filter-search">
+        <label asp-for="Search" class="filter-label">Student Search</label>
+        <input asp-for="Search" class="form-control-app" placeholder="Name or student code" />
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="btn-app btn-primary-app">Apply</button>
+        <a asp-controller="Reports" asp-action="Index" class="btn-app btn-secondary-app">Reset</a>
+    </div>
+</form>
+
+@if (!Model.IsValidDateRange)
+{
+    <div class="app-alert alert-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+        </svg>
+        <span>End date must be on or after the start date.</span>
+    </div>
+}
+<p class="filter-note">Search applies to the student-wise report, low-attendance list and student CSV export.</p>

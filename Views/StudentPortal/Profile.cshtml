@@ -1,0 +1,93 @@
+@model StudentPortalViewModel
+@{
+    Layout = "~/Views/Shared/_StudentLayout.cshtml";
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Student Portal</p>
+        <h1>My Profile</h1>
+        <p class="page-subtitle">Your enrollment details linked to your individual login.</p>
+    </div>
+    <a asp-controller="Account" asp-action="ChangePassword" class="btn-app btn-primary-app">Change password</a>
+</div>
+
+<div class="profile-grid">
+    <div class="panel form-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Personal details</h2>
+                <p>These details come from your student record.</p>
+            </div>
+        </div>
+        <div class="form-body">
+            <dl class="confirm-list">
+                <div>
+                    <dt>Full name</dt>
+                    <dd>@Model.FullName</dd>
+                </div>
+                <div>
+                    <dt>Student code</dt>
+                    <dd class="code-cell">@Model.StudentCode</dd>
+                </div>
+                <div>
+                    <dt>Class</dt>
+                    <dd>@Model.ClassName</dd>
+                </div>
+                <div>
+                    <dt>Section</dt>
+                    <dd>@Model.Section</dd>
+                </div>
+                <div>
+                    <dt>Enrollment date</dt>
+                    <dd>@Model.EnrollmentDate.ToString("MMM d, yyyy")</dd>
+                </div>
+                <div>
+                    <dt>Email</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(Model.Email) ? "—" : Model.Email)</dd>
+                </div>
+                <div>
+                    <dt>Phone</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "—" : Model.PhoneNumber)</dd>
+                </div>
+                <div>
+                    <dt>Login username</dt>
+                    <dd class="code-cell">@Model.Username</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="panel form-panel">
+        <div class="panel-header">
+            <div>
+                <h2>Academic record</h2>
+                <p>Academic details are managed by your administrator.</p>
+            </div>
+        </div>
+        <div class="form-body">
+            <div class="readonly-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                </svg>
+                <span>Your student record and attendance cannot be changed from the student portal.</span>
+            </div>
+            <dl class="confirm-list">
+                <div>
+                    <dt>Total records</dt>
+                    <dd>@Model.TotalRecords</dd>
+                </div>
+                <div>
+                    <dt>Attendance</dt>
+                    <dd>@AttendanceMetrics.Format(Model.AttendancePercentage)</dd>
+                </div>
+                <div>
+                    <dt>Target threshold</dt>
+                    <dd>@Model.AttendanceThreshold%</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,492 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var scopeParts = new List<string>();
+    if (!string.IsNullOrWhiteSpace(Model.Filter.ClassName)) scopeParts.Add(Model.Filter.ClassName);
+    if (!string.IsNullOrWhiteSpace(Model.Filter.Section)) scopeParts.Add(Model.Filter.Section);
+    var scopeLabel = scopeParts.Count == 0 ? "All classes" : string.Join(" · ", scopeParts);
+
+    const int chartWidth = 720;
+    const int chartHeight = 220;
+    const int chartLeft = 38;
+    const int chartRight = 12;
+    const int chartTop = 14;
+    const int chartBottom = 30;
+    var plotWidth = chartWidth - chartLeft - chartRight;
+    var plotHeight = chartHeight - chartTop - chartBottom;
+
+    Func<double?, double> yFor = percentage =>
+        chartTop + (100 - (percentage ?? 0)) / 100.0 * plotHeight;
+
+    var dailyPoints = Model.DailyTrend.Select((point, index) => new
+    {
+        Point = point,
+        X = Model.DailyTrend.Count == 1
+            ? chartLeft + plotWidth / 2.0
+            : chartLeft + index * plotWidth / (double)(Model.DailyTrend.Count - 1),
+        Y = yFor(point.AttendancePercentage)
+    }).ToList();
+    var dailyLine = string.Join(" ", dailyPoints.Select(point => $"{point.X:0.0},{point.Y:0.0}"));
+
+    var monthlySlot = Model.MonthlyTrend.Count == 0 ? plotWidth : plotWidth / (double)Model.MonthlyTrend.Count;
+    var monthlyBars = Model.MonthlyTrend.Select((point, index) =>
+    {
+        var width = Math.Max(8, monthlySlot * 0.55);
+        var x = chartLeft + index * monthlySlot + (monthlySlot - width) / 2.0;
+        var y = yFor(point.AttendancePercentage);
+        return new
+        {
+            Point = point,
+            X = x,
+            Y = y,
+            Width = width,
+            Height = chartTop + plotHeight - y
+        };
+    }).ToList();
+}
+
+<div class="print-only print-header">
+    <h1>Attendance Report</h1>
+    <p>@scopeLabel · @Model.Filter.PeriodLabel</p>
+</div>
+
+<div class="page-heading no-print">
+    <div>
+        <p class="page-eyebrow">Reports & Analytics</p>
+        <h1>Reports</h1>
+        <p class="page-subtitle">Attendance insights from recorded data for @scopeLabel.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="ExportStudents"
+           asp-route-StartDate="@Model.Filter.StartDate"
+           asp-route-EndDate="@Model.Filter.EndDate"
+           asp-route-ClassName="@Model.Filter.ClassName"
+           asp-route-Section="@Model.Filter.Section"
+           asp-route-Search="@Model.Filter.Search"
+           class="btn-app btn-secondary-app">Export Students CSV</a>
+        <a asp-action="ExportClasses"
+           asp-route-StartDate="@Model.Filter.StartDate"
+           asp-route-EndDate="@Model.Filter.EndDate"
+           asp-route-ClassName="@Model.Filter.ClassName"
+           asp-route-Section="@Model.Filter.Section"
+           class="btn-app btn-secondary-app">Export Classes CSV</a>
+        <button type="button" class="btn-app btn-primary-app" onclick="window.print()">Print Report</button>
+    </div>
+</div>
+
+<div class="panel no-print">
+    @await Html.PartialAsync("_Filters", Model.Filter)
+</div>
+
+<div class="stats-grid report-stats">
+    <div class="stat-card">
+        <p class="stat-label">Total Active Students</p>
+        <p class="stat-value">@Model.Summary.TotalActiveStudents</p>
+        <p class="stat-footnote">In the selected scope</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Attendance Records</p>
+        <p class="stat-value">@Model.Summary.TotalRecords</p>
+        <p class="stat-footnote">@Model.Filter.PeriodLabel</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Overall Attendance</p>
+        <p class="stat-value">@AttendanceMetrics.Format(Model.Summary.AttendancePercentage)</p>
+        <p class="stat-footnote">@Model.Summary.CountedRecords counted · excused excluded</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Present</p>
+        <p class="stat-value">@Model.Summary.PresentCount</p>
+        <p class="stat-footnote">Days marked present</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Absent</p>
+        <p class="stat-value">@Model.Summary.AbsentCount</p>
+        <p class="stat-footnote">Days marked absent</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Late</p>
+        <p class="stat-value">@Model.Summary.LateCount</p>
+        <p class="stat-footnote">Days marked late</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Excused</p>
+        <p class="stat-value">@Model.Summary.ExcusedCount</p>
+        <p class="stat-footnote">Excluded from percentage</p>
+    </div>
+</div>
+
+@if (!Model.Filter.IsValidDateRange)
+{
+    <div class="panel">
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <h2>Check the date range</h2>
+            <p>Set an end date on or after the start date, then apply the filters again.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="report-chart-grid">
+        <div class="panel chart-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Daily attendance trend</h2>
+                    <p>Percentage by recorded date · excused excluded</p>
+                </div>
+            </div>
+            @if (Model.DailyTrend.Count == 0)
+            {
+                <div class="chart-empty">No daily records for the selected filters.</div>
+            }
+            else
+            {
+                <svg class="chart-svg" viewBox="0 0 @chartWidth @chartHeight" role="img" aria-label="Daily attendance percentage trend">
+                    @foreach (var tick in new[] { 0, 25, 50, 75, 100 })
+                    {
+                        var y = chartTop + (100 - tick) / 100.0 * plotHeight;
+                        <line x1="@chartLeft" y1="@y" x2="@(chartWidth - chartRight)" y2="@y" class="chart-grid" />
+                        @Html.Raw($"<text x='{chartLeft - 8}' y='{y + 4}' class='chart-axis-label' text-anchor='end'>{tick}</text>")
+                    }
+                    <polyline points="@dailyLine" class="chart-line" />
+                    @for (var index = 0; index < dailyPoints.Count; index++)
+                    {
+                        var point = dailyPoints[index];
+                        <circle cx="@point.X" cy="@point.Y" r="3.5" class="chart-point">
+                            <title>@point.Point.Tooltip: @AttendanceMetrics.Format(point.Point.AttendancePercentage)</title>
+                        </circle>
+                        @if (dailyPoints.Count <= 8 || index == 0 || index == dailyPoints.Count - 1 || index == dailyPoints.Count / 2)
+                        {
+                            @Html.Raw($"<text x='{point.X:0.0}' y='{chartHeight - 8}' class='chart-axis-label' text-anchor='middle'>{Html.Encode(point.Point.Label)}</text>")
+                        }
+                    }
+                </svg>
+            }
+        </div>
+
+        <div class="panel chart-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Monthly attendance trend</h2>
+                    <p>Percentage by month · excused excluded</p>
+                </div>
+            </div>
+            @if (Model.MonthlyTrend.Count == 0)
+            {
+                <div class="chart-empty">No monthly records for the selected filters.</div>
+            }
+            else
+            {
+                <svg class="chart-svg" viewBox="0 0 @chartWidth @chartHeight" role="img" aria-label="Monthly attendance percentage trend">
+                    @foreach (var tick in new[] { 0, 25, 50, 75, 100 })
+                    {
+                        var y = chartTop + (100 - tick) / 100.0 * plotHeight;
+                        <line x1="@chartLeft" y1="@y" x2="@(chartWidth - chartRight)" y2="@y" class="chart-grid" />
+                        @Html.Raw($"<text x='{chartLeft - 8}' y='{y + 4}' class='chart-axis-label' text-anchor='end'>{tick}</text>")
+                    }
+                    @foreach (var bar in monthlyBars)
+                    {
+                        <rect x="@bar.X" y="@bar.Y" width="@bar.Width" height="@bar.Height" class="chart-bar" rx="2">
+                            <title>@bar.Point.Tooltip: @AttendanceMetrics.Format(bar.Point.AttendancePercentage)</title>
+                        </rect>
+                        @if (monthlyBars.Count <= 12)
+                        {
+                            @Html.Raw($"<text x='{bar.X + bar.Width / 2:0.0}' y='{bar.Y - 6:0.0}' class='chart-value-label' text-anchor='middle'>{Html.Encode(AttendanceMetrics.Format(bar.Point.AttendancePercentage))}</text>")
+                            @Html.Raw($"<text x='{bar.X + bar.Width / 2:0.0}' y='{chartHeight - 8}' class='chart-axis-label' text-anchor='middle'>{Html.Encode(bar.Point.Label)}</text>")
+                        }
+                    }
+                </svg>
+            }
+        </div>
+    </div>
+
+    <div class="report-chart-grid">
+        <div class="panel chart-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Class-wise comparison</h2>
+                    <p>Attendance percentage by class and section</p>
+                </div>
+            </div>
+            @if (Model.Classes.Count == 0)
+            {
+                <div class="chart-empty">No active classes for the selected filters.</div>
+            }
+            else
+            {
+                <div class="comparison-list">
+                    @foreach (var row in Model.Classes)
+                    {
+                        <div class="comparison-row">
+                            <span class="comparison-label">@row.ClassName · @row.Section</span>
+                            <div class="comparison-track">
+                                <div class="comparison-fill" style="width:@(row.AttendancePercentage ?? 0)%"></div>
+                            </div>
+                            <strong class="comparison-value">@AttendanceMetrics.Format(row.AttendancePercentage)</strong>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="panel chart-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Status distribution</h2>
+                    <p>@Model.Distribution.TotalRecords recorded statuses</p>
+                </div>
+            </div>
+            @if (Model.Distribution.TotalRecords == 0)
+            {
+                <div class="chart-empty">No statuses recorded for the selected filters.</div>
+            }
+            else
+            {
+                <div class="distribution-bar" role="img" aria-label="Attendance status distribution">
+                    <div class="distribution-segment segment-present" style="width:@Model.Distribution.PresentShare%" title="Present: @Model.Distribution.PresentCount"></div>
+                    <div class="distribution-segment segment-absent" style="width:@Model.Distribution.AbsentShare%" title="Absent: @Model.Distribution.AbsentCount"></div>
+                    <div class="distribution-segment segment-late" style="width:@Model.Distribution.LateShare%" title="Late: @Model.Distribution.LateCount"></div>
+                    <div class="distribution-segment segment-excused" style="width:@Model.Distribution.ExcusedShare%" title="Excused: @Model.Distribution.ExcusedCount"></div>
+                </div>
+                <ul class="distribution-legend">
+                    <li><span class="legend-swatch swatch-present"></span><span>Present</span><strong>@Model.Distribution.PresentCount</strong><small>@Model.Distribution.PresentShare%</small></li>
+                    <li><span class="legend-swatch swatch-absent"></span><span>Absent</span><strong>@Model.Distribution.AbsentCount</strong><small>@Model.Distribution.AbsentShare%</small></li>
+                    <li><span class="legend-swatch swatch-late"></span><span>Late</span><strong>@Model.Distribution.LateCount</strong><small>@Model.Distribution.LateShare%</small></li>
+                    <li><span class="legend-swatch swatch-excused"></span><span>Excused</span><strong>@Model.Distribution.ExcusedCount</strong><small>@Model.Distribution.ExcusedShare%</small></li>
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Class-wise report</h2>
+                <p>@Model.Classes.Count @(Model.Classes.Count == 1 ? "class" : "classes") in the selected scope</p>
+            </div>
+        </div>
+        @if (Model.Classes.Count == 0)
+        {
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14" />
+                    <path d="M9 21v-5h6v5M9 10h.01M15 10h.01" />
+                </svg>
+                <h2>No active classes found</h2>
+                <p>No active students match the selected class and section filters.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Total Students</th>
+                            <th>Records</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Late</th>
+                            <th>Excused</th>
+                            <th>Attendance</th>
+                            <th class="actions-column">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Classes)
+                        {
+                            <tr>
+                                <td class="name-cell">@row.ClassName</td>
+                                <td>@row.Section</td>
+                                <td>@row.TotalStudents</td>
+                                <td>@row.AttendanceRecords</td>
+                                <td>@row.PresentCount</td>
+                                <td>@row.AbsentCount</td>
+                                <td>@row.LateCount</td>
+                                <td>@row.ExcusedCount</td>
+                                <td><strong>@AttendanceMetrics.Format(row.AttendancePercentage)</strong></td>
+                                <td class="actions-column">
+                                    <a asp-action="ClassDetail"
+                                       asp-route-className="@row.ClassName"
+                                       asp-route-section="@row.Section"
+                                       asp-route-StartDate="@Model.Filter.StartDate"
+                                       asp-route-EndDate="@Model.Filter.EndDate"
+                                       asp-route-Search="@Model.Filter.Search"
+                                       class="btn-app btn-small btn-secondary-app">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Student-wise report</h2>
+                <p>
+                    @Model.Students.TotalCount @(Model.Students.TotalCount == 1 ? "student" : "students")
+                    @if (!string.IsNullOrWhiteSpace(Model.Filter.Search))
+                    {
+                        <text>matching “@Model.Filter.Search”</text>
+                    }
+                </p>
+            </div>
+        </div>
+        @if (Model.Students.Items.Count == 0)
+        {
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                </svg>
+                <h2>No students found</h2>
+                <p>Adjust the class, section or search filters to see student attendance summaries.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student Code</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Recorded</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Late</th>
+                            <th>Excused</th>
+                            <th>Attendance</th>
+                            <th class="actions-column">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Students.Items)
+                        {
+                            <tr>
+                                <td class="code-cell">@row.StudentCode</td>
+                                <td class="name-cell">@row.FullName</td>
+                                <td>@row.ClassName</td>
+                                <td>@row.Section</td>
+                                <td>@row.TotalRecords</td>
+                                <td>@row.PresentCount</td>
+                                <td>@row.AbsentCount</td>
+                                <td>@row.LateCount</td>
+                                <td>@row.ExcusedCount</td>
+                                <td>
+                                    <span class="ratio-badge @(row.IsLowAttendance(Model.LowAttendanceThreshold) ? "ratio-low" : "ratio-normal")">
+                                        @AttendanceMetrics.Format(row.AttendancePercentage)
+                                    </span>
+                                </td>
+                                <td class="actions-column">
+                                    <a asp-controller="Attendance" asp-action="Student" asp-route-studentId="@row.StudentId"
+                                       class="btn-app btn-small btn-secondary-app">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Students.TotalPages > 1)
+            {
+                <nav class="pagination-bar" aria-label="Student report pages">
+                    <span class="pagination-summary">Page @Model.Students.PageNumber of @Model.Students.TotalPages</span>
+                    <div class="pagination-links">
+                        @if (Model.Students.HasPrevious)
+                        {
+                            <a asp-action="Index" asp-route-PageNumber="@(Model.Students.PageNumber - 1)"
+                               asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate"
+                               asp-route-ClassName="@Model.Filter.ClassName" asp-route-Section="@Model.Filter.Section"
+                               asp-route-Search="@Model.Filter.Search" class="page-link-app">Previous</a>
+                        }
+
+                        @for (var pageNumber = 1; pageNumber <= Model.Students.TotalPages; pageNumber++)
+                        {
+                            <a asp-action="Index" asp-route-PageNumber="@pageNumber"
+                               asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate"
+                               asp-route-ClassName="@Model.Filter.ClassName" asp-route-Section="@Model.Filter.Section"
+                               asp-route-Search="@Model.Filter.Search"
+                               class="page-link-app @(pageNumber == Model.Students.PageNumber ? "current" : "")"
+                               aria-current="@(pageNumber == Model.Students.PageNumber ? "page" : null)">@pageNumber</a>
+                        }
+
+                        @if (Model.Students.HasNext)
+                        {
+                            <a asp-action="Index" asp-route-PageNumber="@(Model.Students.PageNumber + 1)"
+                               asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate"
+                               asp-route-ClassName="@Model.Filter.ClassName" asp-route-Section="@Model.Filter.Section"
+                               asp-route-Search="@Model.Filter.Search" class="page-link-app">Next</a>
+                        }
+                    </div>
+                </nav>
+            }
+        }
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Low attendance</h2>
+                <p>Students below @AttendanceMetrics.Format(Model.LowAttendanceThreshold) · excused excluded</p>
+            </div>
+        </div>
+        @if (Model.LowAttendanceStudents.Count == 0)
+        {
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m8 12 2.5 2.5L16 9" />
+                </svg>
+                <h2>No low-attendance students</h2>
+                <p>No active student is below @AttendanceMetrics.Format(Model.LowAttendanceThreshold) in the selected scope.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student Code</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Attendance</th>
+                            <th>Counted Records</th>
+                            <th class="actions-column">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.LowAttendanceStudents)
+                        {
+                            <tr>
+                                <td class="code-cell">@row.StudentCode</td>
+                                <td class="name-cell">@row.FullName</td>
+                                <td>@row.ClassName</td>
+                                <td>@row.Section</td>
+                                <td><span class="ratio-badge ratio-low">@AttendanceMetrics.Format(row.AttendancePercentage)</span></td>
+                                <td>@row.CountedRecords</td>
+                                <td class="actions-column">
+                                    <a asp-controller="Attendance" asp-action="Student" asp-route-studentId="@row.StudentId"
+                                       class="btn-app btn-small btn-secondary-app">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

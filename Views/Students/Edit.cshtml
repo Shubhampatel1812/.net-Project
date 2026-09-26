@@ -1,0 +1,31 @@
+@model StudentFormViewModel
+@{
+    ViewData["Title"] = "Edit Student";
+    ViewData["SubmitLabel"] = "Save Changes";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Student Management</p>
+        <h1>Edit Student</h1>
+        <p class="page-subtitle">Update the details for @Model.FirstName @Model.LastName (@Model.StudentCode).</p>
+    </div>
+    <a asp-action="Index" class="btn-app btn-secondary-app">Back to Students</a>
+</div>
+
+<div class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Student details</h2>
+            <p>The student code must remain unique. Attendance history is preserved.</p>
+        </div>
+    </div>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-body">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_StudentForm" model="Model" />
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

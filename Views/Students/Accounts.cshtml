@@ -1,0 +1,106 @@
+@model IReadOnlyList<StudentAccountListItemViewModel>
+@{
+    ViewData["Title"] = "Student Accounts";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Student Management</p>
+        <h1>Student Accounts</h1>
+        <p class="page-subtitle">Create one login per student, reset passwords and control account access.</p>
+    </div>
+    <a asp-action="Index" class="btn-app btn-secondary-app">Back to Students</a>
+</div>
+
+<div class="panel">
+    <div class="table-toolbar">
+        <span>
+            <strong>@Model.Count(item => item.HasAccount)</strong>
+            @(Model.Count(item => item.HasAccount) == 1 ? "account" : "accounts") for
+            <strong>@Model.Count</strong>
+            @(Model.Count == 1 ? "student" : "students")
+        </span>
+        <span class="toolbar-note">Passwords are stored as hashes and never displayed.</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21v-1a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1" />
+            </svg>
+            <h2>No student records yet</h2>
+            <p>Add a student record first, then create an individual login account for that student.</p>
+            <a asp-action="Create" class="btn-app btn-primary-app">Add Student</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student Code</th>
+                        <th>Class / Section</th>
+                        <th>Login Username</th>
+                        <th>Account Status</th>
+                        <th class="actions-column">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="name-cell">@item.FullName</td>
+                            <td class="code-cell">@item.StudentCode</td>
+                            <td>@item.ClassName / @item.Section</td>
+                            <td class="code-cell">@(item.Username ?? "—")</td>
+                            <td>
+                                @if (!item.HasAccount)
+                                {
+                                    <span class="status-badge status-inactive">No account</span>
+                                }
+                                else if (item.AccountIsActive)
+                                {
+                                    <span class="status-badge status-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-inactive">Disabled</span>
+                                }
+                                @if (!item.StudentIsActive)
+                                {
+                                    <span class="status-badge status-inactive">Student inactive</span>
+                                }
+                            </td>
+                            <td class="actions-column">
+                                <div class="row-actions">
+                                    @if (!item.HasAccount)
+                                    {
+                                        <a asp-action="CreateAccount" asp-route-studentId="@item.StudentId"
+                                           class="btn-app btn-small btn-primary-app">Create account</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="ResetPassword" asp-route-accountId="@item.AccountId"
+                                           class="btn-app btn-small btn-secondary-app">Reset password</a>
+                                        <form asp-action="SetAccountStatus" method="post" class="inline-form">
+                                            <input type="hidden" name="accountId" value="@item.AccountId" />
+                                            <input type="hidden" name="isActive" value="@(item.AccountIsActive ? "false" : "true")" />
+                                            <button type="submit"
+                                                    class="btn-app btn-small @(item.AccountIsActive ? "btn-danger-app" : "btn-primary-app")">
+                                                @(item.AccountIsActive ? "Disable" : "Enable")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

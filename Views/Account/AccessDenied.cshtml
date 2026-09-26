@@ -1,0 +1,23 @@
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Access denied";
+    var homeUrl = User.IsInRole(StudentAttendanceTracker.Models.AppRoles.Student)
+        ? "/StudentPortal"
+        : "/";
+}
+
+<div class="auth-heading">
+    <p class="page-eyebrow">403 · Access denied</p>
+    <h1>You do not have access to that page</h1>
+    <p class="page-subtitle">
+        Your account does not have permission for the requested area. Return to your own dashboard below.
+    </p>
+</div>
+
+<div class="auth-secondary-form">
+    <a href="@homeUrl" class="btn-app btn-primary-app">Back to my dashboard</a>
+</div>
+
+<form asp-action="Logout" method="post" class="auth-secondary-form">
+    <button type="submit" class="btn-app btn-secondary-app">Sign out</button>
+</form>

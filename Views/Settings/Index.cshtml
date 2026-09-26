@@ -1,0 +1,69 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">System</p>
+        <h1>Application Settings</h1>
+        <p class="page-subtitle">Configure the institution details and reporting defaults stored in the local database.</p>
+    </div>
+    <a asp-action="Profile" class="btn-app btn-secondary-app">Admin Profile</a>
+</div>
+
+<div class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Institution &amp; preferences</h2>
+            <p>Changes apply across the application immediately after saving.</p>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-app" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="InstitutionName" class="form-label"></label>
+                <input asp-for="InstitutionName" class="form-control-app" autocomplete="organization" />
+                <span asp-validation-for="InstitutionName" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="AttendanceThreshold" class="form-label"></label>
+                <input asp-for="AttendanceThreshold" class="form-control-app" type="number" min="1" max="100" />
+                <span asp-validation-for="AttendanceThreshold" class="field-error"></span>
+                <small class="field-hint">Students below this percentage appear in the low-attendance report. Excused records stay excluded.</small>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="InstitutionAddress" class="form-label"></label>
+                <input asp-for="InstitutionAddress" class="form-control-app" autocomplete="street-address" />
+                <span asp-validation-for="InstitutionAddress" class="field-error"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="ContactInformation" class="form-label"></label>
+                <input asp-for="ContactInformation" class="form-control-app" autocomplete="off" />
+                <span asp-validation-for="ContactInformation" class="field-error"></span>
+            </div>
+
+            <div class="form-field form-field-full">
+                <label class="checkbox-row">
+                    <input asp-for="CompactTables" type="checkbox" />
+                    <span>Use compact tables in reports</span>
+                </label>
+                <span asp-validation-for="CompactTables" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-app btn-primary-app">Save settings</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

@@ -1,0 +1,192 @@
+@model ClassReportDetailViewModel
+@{
+    ViewData["Title"] = "Class Report";
+    ViewData["FilterAction"] = "ClassDetail";
+    ViewData["FilterClassName"] = Model.Summary.ClassName;
+    ViewData["FilterSection"] = Model.Summary.Section;
+}
+
+<div class="print-only print-header">
+    <h1>Class Attendance Report</h1>
+    <p>@Model.Summary.ClassName · @Model.Summary.Section · @Model.Filter.PeriodLabel</p>
+</div>
+
+<div class="page-heading no-print">
+    <div>
+        <p class="page-eyebrow">Reports & Analytics</p>
+        <h1>@Model.Summary.ClassName · @Model.Summary.Section</h1>
+        <p class="page-subtitle">Detailed attendance for @Model.Summary.TotalStudents active student(s).</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index"
+           asp-route-StartDate="@Model.Filter.StartDate"
+           asp-route-EndDate="@Model.Filter.EndDate"
+           asp-route-ClassName="@Model.Filter.ClassName"
+           asp-route-Section="@Model.Filter.Section"
+           asp-route-Search="@Model.Filter.Search"
+           class="btn-app btn-secondary-app">Back to Reports</a>
+        <a asp-action="ExportClasses"
+           asp-route-StartDate="@Model.Filter.StartDate"
+           asp-route-EndDate="@Model.Filter.EndDate"
+           asp-route-ClassName="@Model.Summary.ClassName"
+           asp-route-Section="@Model.Summary.Section"
+           class="btn-app btn-secondary-app">Export CSV</a>
+        <button type="button" class="btn-app btn-primary-app" onclick="window.print()">Print Report</button>
+    </div>
+</div>
+
+<div class="panel no-print">
+    @await Html.PartialAsync("_Filters", Model.Filter)
+</div>
+
+<div class="stats-grid report-stats">
+    <div class="stat-card">
+        <p class="stat-label">Total Students</p>
+        <p class="stat-value">@Model.Summary.TotalStudents</p>
+        <p class="stat-footnote">Active students in this class</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Attendance Records</p>
+        <p class="stat-value">@Model.Summary.AttendanceRecords</p>
+        <p class="stat-footnote">@Model.Filter.PeriodLabel</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Attendance Percentage</p>
+        <p class="stat-value">@AttendanceMetrics.Format(Model.Summary.AttendancePercentage)</p>
+        <p class="stat-footnote">@Model.Summary.CountedRecords counted · excused excluded</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Present</p>
+        <p class="stat-value">@Model.Summary.PresentCount</p>
+        <p class="stat-footnote">Days marked present</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Absent</p>
+        <p class="stat-value">@Model.Summary.AbsentCount</p>
+        <p class="stat-footnote">Days marked absent</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Late</p>
+        <p class="stat-value">@Model.Summary.LateCount</p>
+        <p class="stat-footnote">Days marked late</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Excused</p>
+        <p class="stat-value">@Model.Summary.ExcusedCount</p>
+        <p class="stat-footnote">Excluded from percentage</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Student attendance</h2>
+            <p>
+                @Model.Students.TotalCount @(Model.Students.TotalCount == 1 ? "student" : "students")
+                @if (!string.IsNullOrWhiteSpace(Model.Filter.Search))
+                {
+                    <text>matching “@Model.Filter.Search”</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Students.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+            </svg>
+            <h2>No students found</h2>
+            <p>Adjust the search filter to see students in this class report.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student Code</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Recorded</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Late</th>
+                        <th>Excused</th>
+                        <th>Attendance</th>
+                        <th class="actions-column">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Students.Items)
+                    {
+                        <tr>
+                            <td class="code-cell">@row.StudentCode</td>
+                            <td class="name-cell">@row.FullName</td>
+                            <td>@row.ClassName</td>
+                            <td>@row.Section</td>
+                            <td>@row.TotalRecords</td>
+                            <td>@row.PresentCount</td>
+                            <td>@row.AbsentCount</td>
+                            <td>@row.LateCount</td>
+                            <td>@row.ExcusedCount</td>
+                            <td>
+                                <span class="ratio-badge @(row.IsLowAttendance(Model.LowAttendanceThreshold) ? "ratio-low" : "ratio-normal")">
+                                    @AttendanceMetrics.Format(row.AttendancePercentage)
+                                </span>
+                            </td>
+                            <td class="actions-column">
+                                <a asp-controller="Attendance" asp-action="Student" asp-route-studentId="@row.StudentId"
+                                   class="btn-app btn-small btn-secondary-app">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Students.TotalPages > 1)
+        {
+            <nav class="pagination-bar" aria-label="Class report pages">
+                <span class="pagination-summary">Page @Model.Students.PageNumber of @Model.Students.TotalPages</span>
+                <div class="pagination-links">
+                    @if (Model.Students.HasPrevious)
+                    {
+                        <a asp-action="ClassDetail"
+                           asp-route-className="@Model.Summary.ClassName"
+                           asp-route-section="@Model.Summary.Section"
+                           asp-route-PageNumber="@(Model.Students.PageNumber - 1)"
+                           asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate"
+                           asp-route-Search="@Model.Filter.Search" class="page-link-app">Previous</a>
+                    }
+
+                    @for (var pageNumber = 1; pageNumber <= Model.Students.TotalPages; pageNumber++)
+                    {
+                        <a asp-action="ClassDetail"
+                           asp-route-className="@Model.Summary.ClassName"
+                           asp-route-section="@Model.Summary.Section"
+                           asp-route-PageNumber="@pageNumber"
+                           asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate"
+                           asp-route-Search="@Model.Filter.Search"
+                           class="page-link-app @(pageNumber == Model.Students.PageNumber ? "current" : "")"
+                           aria-current="@(pageNumber == Model.Students.PageNumber ? "page" : null)">@pageNumber</a>
+                    }
+
+                    @if (Model.Students.HasNext)
+                    {
+                        <a asp-action="ClassDetail"
+                           asp-route-className="@Model.Summary.ClassName"
+                           asp-route-section="@Model.Summary.Section"
+                           asp-route-PageNumber="@(Model.Students.PageNumber + 1)"
+                           asp-route-StartDate="@Model.Filter.StartDate" asp-route-EndDate="@Model.Filter.EndDate"
+                           asp-route-Search="@Model.Filter.Search" class="page-link-app">Next</a>
+                    }
+                </div>
+            </nav>
+        }
+    }
+</div>

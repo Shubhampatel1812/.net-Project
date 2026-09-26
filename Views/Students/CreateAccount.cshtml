@@ -1,0 +1,73 @@
+@model StudentAccountFormViewModel
+@{
+    ViewData["Title"] = "Create Student Account";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Student Management</p>
+        <h1>Create Student Account</h1>
+        <p class="page-subtitle">Link one individual login to this existing student record.</p>
+    </div>
+    <a asp-action="Accounts" class="btn-app btn-secondary-app">Back to Accounts</a>
+</div>
+
+<div class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h2>@Model.StudentName</h2>
+            <p>Student code: <span class="code-cell">@Model.StudentCode</span></p>
+        </div>
+    </div>
+
+    <form asp-action="CreateAccount" method="post" class="form-body">
+        <input asp-for="StudentId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-app" role="alert"></div>
+
+        <div class="form-field">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" class="form-control-app" autocomplete="off" autofocus />
+            <span asp-validation-for="Username" class="field-error"></span>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="password-field">
+                <input asp-for="Password" class="form-control-app" autocomplete="new-password" />
+                <button type="button" class="password-toggle" data-password-target="Password" aria-label="Show password">Show</button>
+            </div>
+            <span asp-validation-for="Password" class="field-error"></span>
+            <p class="field-hint">Use 8–100 characters with at least one letter and one number.</p>
+        </div>
+
+        <div class="form-field">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <div class="password-field">
+                <input asp-for="ConfirmPassword" class="form-control-app" autocomplete="new-password" />
+                <button type="button" class="password-toggle" data-password-target="ConfirmPassword" aria-label="Show confirmation password">Show</button>
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-app btn-primary-app">Create account</button>
+            <a asp-action="Accounts" class="btn-app btn-secondary-app">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            document.querySelectorAll('.password-toggle[data-password-target]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var input = document.getElementById(button.getAttribute('data-password-target'));
+                    if (!input) { return; }
+                    var show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    button.textContent = show ? 'Hide' : 'Show';
+                });
+            });
+        })();
+    </script>
+}

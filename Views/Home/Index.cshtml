@@ -1,0 +1,177 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var markedToday = Model.PresentToday + Model.AbsentToday + Model.LateToday;
+    var presentPercent = markedToday == 0 ? 0 : (int)((double)Model.PresentToday / markedToday * 100);
+    var absentPercent = markedToday == 0 ? 0 : (int)((double)Model.AbsentToday / markedToday * 100);
+    var latePercent = markedToday == 0 ? 0 : (int)((double)Model.LateToday / markedToday * 100);
+}
+
+<div class="dashboard">
+    <div class="page-heading">
+        <div>
+            <p class="page-eyebrow">@Model.TodayLabel</p>
+            <h1>Dashboard</h1>
+            <p class="page-subtitle">Welcome back. Here is a quick look at today's attendance.</p>
+        </div>
+        <span class="academic-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            Academic Year 2026 – 2027
+        </span>
+    </div>
+
+    <section class="notice-card">
+        <span class="notice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5M12 8h.01" />
+            </svg>
+        </span>
+        <div>
+            <strong>Getting started</strong>
+            <p>
+                Your workspace is ready. Student records, daily attendance and reports
+                will appear here as the application grows.
+            </p>
+        </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Attendance statistics">
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon icon-indigo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    </svg>
+                </span>
+                <span class="stat-chip">All time</span>
+            </div>
+            <p class="stat-label">Total Students</p>
+            <p class="stat-value">@Model.TotalStudents</p>
+            <p class="stat-footnote">Registered in the system</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon icon-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                </span>
+                <span class="stat-chip chip-green">Today</span>
+            </div>
+            <p class="stat-label">Present Today</p>
+            <p class="stat-value">@Model.PresentToday</p>
+            <p class="stat-footnote">Students marked present</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon icon-rose">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </span>
+                <span class="stat-chip chip-rose">Today</span>
+            </div>
+            <p class="stat-label">Absent Today</p>
+            <p class="stat-value">@Model.AbsentToday</p>
+            <p class="stat-footnote">Students marked absent</p>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon icon-amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 12a10 10 0 1 1-10-10" />
+                        <path d="M22 12h-10V2" />
+                    </svg>
+                </span>
+                <span class="stat-chip chip-amber">Today</span>
+            </div>
+            <p class="stat-label">Attendance Rate</p>
+            <p class="stat-value">@Model.AttendanceRate</p>
+            <p class="stat-footnote">Of records marked today</p>
+        </article>
+    </section>
+
+    <section class="dashboard-panels">
+        <article class="panel">
+            <header class="panel-header">
+                <div>
+                    <h2>Today's Summary</h2>
+                    <p>Breakdown of attendance records</p>
+                </div>
+                <span class="panel-pill">@markedToday marked</span>
+            </header>
+            <div class="panel-body">
+                <div class="progress-row">
+                    <div class="progress-label"><span>Present</span><strong>@Model.PresentToday</strong></div>
+                    <div class="progress-track"><span class="progress-fill fill-green" style="width:@presentPercent%"></span></div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label"><span>Absent</span><strong>@Model.AbsentToday</strong></div>
+                    <div class="progress-track"><span class="progress-fill fill-rose" style="width:@absentPercent%"></span></div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label"><span>Late</span><strong>@Model.LateToday</strong></div>
+                    <div class="progress-track"><span class="progress-fill fill-amber" style="width:@latePercent%"></span></div>
+                </div>
+
+                @if (markedToday == 0)
+                {
+                    <p class="empty-note">No attendance has been recorded yet today.</p>
+                }
+            </div>
+        </article>
+
+        <article class="panel">
+            <header class="panel-header">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Common tasks will appear here</p>
+                </div>
+            </header>
+            <div class="panel-body quick-actions">
+                <div class="quick-action">
+                    <span class="quick-icon icon-indigo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M19 8v6M22 11h-6" />
+                        </svg>
+                    </span>
+                    <div><strong>Add a student</strong><small>Register a new student record</small></div>
+                    <span class="soon-badge">Soon</span>
+                </div>
+                <div class="quick-action">
+                    <span class="quick-icon icon-green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <path d="M16 2v4M8 2v4M3 10h18" />
+                            <path d="m9 15 2 2 4-4" />
+                        </svg>
+                    </span>
+                    <div><strong>Mark attendance</strong><small>Record a daily attendance sheet</small></div>
+                    <span class="soon-badge">Soon</span>
+                </div>
+                <div class="quick-action">
+                    <span class="quick-icon icon-amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                            <path d="M14 2v6h6M16 13H8M16 17H8" />
+                        </svg>
+                    </span>
+                    <div><strong>View reports</strong><small>Generate attendance summaries</small></div>
+                    <span class="soon-badge">Soon</span>
+                </div>
+            </div>
+        </article>
+    </section>
+</div>

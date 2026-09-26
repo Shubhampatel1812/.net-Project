@@ -1,0 +1,47 @@
+@model StudentPortalViewModel
+
+<div class="summary-grid portal-summary">
+    <div class="summary-card summary-primary">
+        <span class="summary-label">Attendance percentage</span>
+        <strong class="summary-value">@AttendanceMetrics.Format(Model.AttendancePercentage)</strong>
+        <span class="summary-note">Based on @Model.CountedRecords countable records</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Present</span>
+        <strong class="summary-value">@Model.PresentCount</strong>
+        <span class="summary-note">Attended on time</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Late</span>
+        <strong class="summary-value">@Model.LateCount</strong>
+        <span class="summary-note">Counts as attended</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Absent</span>
+        <strong class="summary-value">@Model.AbsentCount</strong>
+        <span class="summary-note">Counted in percentage</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Excused</span>
+        <strong class="summary-value">@Model.ExcusedCount</strong>
+        <span class="summary-note">Excluded from percentage</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-label">Target threshold</span>
+        <strong class="summary-value">@Model.AttendanceThreshold%</strong>
+        <span class="summary-note">
+            @if (!Model.AttendancePercentage.HasValue)
+            {
+                <text>No attendance recorded yet</text>
+            }
+            else if (Model.IsLowAttendance)
+            {
+                <text>Below the configured target</text>
+            }
+            else
+            {
+                <text>Meeting the configured target</text>
+            }
+        </span>
+    </div>
+</div>

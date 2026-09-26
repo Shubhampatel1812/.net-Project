@@ -1,0 +1,82 @@
+# Build results
+bin/
+obj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio / Rider user-specific files
+.vs/
+.idea/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.userprefs
+
+# VS Code: ignore machine-specific settings, keep shareable editor config
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/*.code-snippets
+
+# SQLite database files (created locally from migrations)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Local backups and generated archives
+_backups/
+*.bak
+*.backup
+*.old
+*.zip
+*.7z
+
+# Temporary files and test output
+[Tt]est[Rr]esult*/
+test-results/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.tmp
+*.temp
+*.log
+*~
+.tmp/
+temp/
+
+# Local secrets and environment overrides
+appsettings.local.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.env
+*.pfx
+*.snk
+
+# NuGet artifacts (project files and .config/dotnet-tools.json are still committed)
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini

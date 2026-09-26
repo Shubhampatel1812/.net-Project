@@ -1,0 +1,30 @@
+@model StudentFormViewModel
+@{
+    ViewData["Title"] = "Add Student";
+    ViewData["SubmitLabel"] = "Save Student";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Student Management</p>
+        <h1>Add Student</h1>
+        <p class="page-subtitle">Enter the details for a new student record.</p>
+    </div>
+    <a asp-action="Index" class="btn-app btn-secondary-app">Back to Students</a>
+</div>
+
+<div class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Student details</h2>
+            <p>Fields marked with an asterisk are required.</p>
+        </div>
+    </div>
+    <form asp-action="Create" method="post" class="form-body">
+        <partial name="_StudentForm" model="Model" />
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

@@ -1,0 +1,64 @@
+@model StudentFormViewModel
+
+<div class="form-grid">
+    <div class="form-field">
+        <label asp-for="StudentCode" class="form-label"></label>
+        <input asp-for="StudentCode" class="form-control-app" autocomplete="off" />
+        <span asp-validation-for="StudentCode" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="EnrollmentDate" class="form-label"></label>
+        <input asp-for="EnrollmentDate" class="form-control-app" type="date" />
+        <span asp-validation-for="EnrollmentDate" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control-app" autocomplete="off" />
+        <span asp-validation-for="FirstName" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control-app" autocomplete="off" />
+        <span asp-validation-for="LastName" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control-app" type="email" autocomplete="off" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control-app" type="tel" autocomplete="off" />
+        <span asp-validation-for="PhoneNumber" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="ClassName" class="form-label"></label>
+        <input asp-for="ClassName" class="form-control-app" autocomplete="off" />
+        <span asp-validation-for="ClassName" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Section" class="form-label"></label>
+        <input asp-for="Section" class="form-control-app" autocomplete="off" />
+        <span asp-validation-for="Section" class="field-error"></span>
+    </div>
+
+    <div class="form-field form-field-full">
+        <label class="checkbox-row">
+            <input asp-for="IsActive" type="checkbox" />
+            <span>Active student</span>
+        </label>
+        <span asp-validation-for="IsActive" class="field-error"></span>
+    </div>
+</div>
+
+<div class="form-actions">
+    <button type="submit" class="btn-app btn-primary-app">@ViewData["SubmitLabel"]</button>
+    <a asp-action="Index" class="btn-app btn-secondary-app">Cancel</a>
+</div>

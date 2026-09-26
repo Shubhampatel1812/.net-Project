@@ -1,0 +1,177 @@
+@model AttendanceHistoryViewModel
+@{
+    ViewData["Title"] = "Attendance History";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="page-eyebrow">Attendance Management</p>
+        <h1>Attendance History</h1>
+        <p class="page-subtitle">Review recorded attendance across all classes and dates.</p>
+    </div>
+    <a asp-action="Index" class="btn-app btn-secondary-app">Mark Attendance</a>
+</div>
+
+<div class="panel">
+    <form asp-action="History" method="get" class="filter-bar filter-bar-history">
+        <div class="filter-field">
+            <label asp-for="Date" class="filter-label">Date</label>
+            <input asp-for="Date" class="form-control-app" type="date" />
+        </div>
+        <div class="filter-field">
+            <label asp-for="ClassName" class="filter-label">Class</label>
+            <select asp-for="ClassName" class="form-control-app">
+                <option value="">All classes</option>
+                @foreach (var className in Model.Classes)
+                {
+                    <option value="@className" selected="@(className == Model.ClassName)">@className</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label asp-for="Section" class="filter-label">Section</label>
+            <select asp-for="Section" class="form-control-app">
+                <option value="">All sections</option>
+                @foreach (var section in Model.Sections)
+                {
+                    <option value="@(section)" selected="@(section == Model.Section)">@(section)</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field filter-search">
+            <label asp-for="Search" class="filter-label">Search</label>
+            <input asp-for="Search" class="form-control-app" placeholder="Name or student code" />
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn-app btn-primary-app">Apply</button>
+            <a asp-action="History" class="btn-app btn-secondary-app">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-toolbar">
+        <span>
+            <strong>@Model.Records.TotalCount</strong>
+            @(Model.Records.TotalCount == 1 ? "record" : "records") found
+            @if (Model.HasFilters)
+            {
+                <span class="toolbar-note">· filtered</span>
+            }
+        </span>
+        @if (Model.Records.TotalCount > 0)
+        {
+            <span class="toolbar-note">Showing @Model.Records.FirstItemIndex–@Model.Records.LastItemIndex</span>
+        }
+    </div>
+
+    @if (Model.Records.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+                <path d="M9 14h6M9 17h4" />
+            </svg>
+            <h2>No attendance records found</h2>
+            <p>
+                @if (Model.HasFilters)
+                {
+                    <text>No records match the current filters. Try resetting them.</text>
+                }
+                else
+                {
+                    <text>Attendance has not been recorded yet. Mark attendance to see records here.</text>
+                }
+            </p>
+            <div class="empty-state-actions">
+                @if (Model.HasFilters)
+                {
+                    <a asp-action="History" class="btn-app btn-secondary-app">Clear filters</a>
+                }
+                <a asp-action="Index" class="btn-app btn-primary-app">Mark Attendance</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Student Code</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th class="actions-column">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records.Items)
+                    {
+                        <tr>
+                            <td>@record.Date.ToString("MMM d, yyyy")</td>
+                            <td class="code-cell">@record.StudentCode</td>
+                            <td class="name-cell">@record.FullName</td>
+                            <td>@record.ClassName</td>
+                            <td>@record.Section</td>
+                            <td>
+                                <span class="status-badge @AttendanceStatusBadge.For(record.Status)">
+                                    @record.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if (string.IsNullOrWhiteSpace(record.Remarks))
+                                {
+                                    <span class="toolbar-note">—</span>
+                                }
+                                else
+                                {
+                                    @record.Remarks
+                                }
+                            </td>
+                            <td class="actions-column">
+                                <a asp-action="Student" asp-route-studentId="@record.StudentId"
+                                   class="btn-app btn-small btn-secondary-app">Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Records.TotalPages > 1)
+        {
+            <nav class="pagination-bar" aria-label="Attendance history pages">
+                <span class="pagination-summary">Page @Model.Records.PageNumber of @Model.Records.TotalPages</span>
+                <div class="pagination-links">
+                    @if (Model.Records.HasPrevious)
+                    {
+                        <a asp-action="History" asp-route-PageNumber="@(Model.Records.PageNumber - 1)"
+                           asp-route-Date="@Model.Date" asp-route-ClassName="@Model.ClassName"
+                           asp-route-Section="@Model.Section" asp-route-Search="@Model.Search"
+                           class="page-link-app">Previous</a>
+                    }
+
+                    @for (var pageNumber = 1; pageNumber <= Model.Records.TotalPages; pageNumber++)
+                    {
+                        <a asp-action="History" asp-route-PageNumber="@pageNumber"
+                           asp-route-Date="@Model.Date" asp-route-ClassName="@Model.ClassName"
+                           asp-route-Section="@Model.Section" asp-route-Search="@Model.Search"
+                           class="page-link-app @(pageNumber == Model.Records.PageNumber ? "current" : "")"
+                           aria-current="@(pageNumber == Model.Records.PageNumber ? "page" : null)">@(pageNumber)</a>
+                    }
+
+                    @if (Model.Records.HasNext)
+                    {
+                        <a asp-action="History" asp-route-PageNumber="@(Model.Records.PageNumber + 1)"
+                           asp-route-Date="@Model.Date" asp-route-ClassName="@Model.ClassName"
+                           asp-route-Section="@Model.Section" asp-route-Search="@Model.Search"
+                           class="page-link-app">Next</a>
+                    }
+                </div>
+            </nav>
+        }
+    }
+</div>
